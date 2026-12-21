@@ -1,0 +1,103 @@
+.ns-app {
+  --ns-bg: #f4f7fb; --ns-card: #fff; --ns-ink: #17253e; --ns-dim: #62738b;
+  --ns-border: #dfe6f0; --ns-brand: #365bd8; --ns-soft: #edf2ff;
+  color: var(--ns-ink); background: var(--ns-bg); padding: clamp(12px, 2vw, 26px);
+  border-radius: 18px; max-width: 1420px; margin: 0 auto 24px; line-height: 1.6;
+  font: 14px/1.6 -apple-system, BlinkMacSystemFont, 'Segoe UI', 'PingFang SC', 'Microsoft YaHei', sans-serif;
+  text-align: left; overflow-wrap: anywhere; font-variant-numeric: tabular-nums; color-scheme: light;
+}
+.ns-app *, .ns-app { box-sizing: border-box; }
+.ns-app [hidden], .ns-app .ns-feedback:empty, .ns-app .ns-result:empty { display: none !important; }
+.ns-app strong { color: inherit; font-weight: 650; }
+.ns-app .ns-head, .ns-app .ns-row, .ns-app .ns-between, .ns-app .ns-line, .ns-app .ns-controls, .ns-app .ns-route, .ns-app .ns-hero {
+  display: flex; gap: 10px; align-items: center; flex-wrap: wrap; min-width: 0;
+}
+.ns-app .ns-head, .ns-app .ns-between, .ns-app .ns-hero { justify-content: space-between; }
+.ns-app .ns-grow { flex: 1 1 145px; min-width: 0; }
+.ns-app .ns-mark { padding: 7px; display: flex; background: linear-gradient(135deg,#3786ff,#4449c9); border-radius: 14px; box-shadow: 0 5px 13px #3e65dd36; }
+.ns-app .ns-mark svg { width: 32px; height: 32px; stroke: white; fill: none; stroke-linecap: round; stroke-linejoin: round; stroke-width: 2.6; }
+.ns-app .ns-brand { font-size: 22px; line-height: 1.2; font-weight: 750; letter-spacing: -.7px; }
+.ns-app .ns-hint { color: var(--ns-dim); font-size: 12.5px; line-height: 1.65; }
+.ns-app .ns-title { font-size: 17px; font-weight: 700; }
+.ns-app .ns-tag, .ns-app .ns-region {
+  background: var(--ns-soft); color: var(--ns-brand); border-radius: 18px; display: inline-flex;
+  padding: 4px 10px; font-size: 12px; font-weight: 600; line-height: 1.5; align-items: center;
+}
+.ns-app .ns-region { font-weight: 750; border-radius: 7px; min-width: 35px; justify-content: center; }
+.ns-app .ns-green { color: #027852; background: #dff9ee; }
+.ns-app .ns-amber, .ns-app .ns-warning { color: #945004; background: #fff0d7; }
+.ns-app .ns-red, .ns-app .ns-error { color: #b02b45; background: #ffe8ed; }
+.ns-app .ns-grade1 { color: #6937bf; background: #f1eaff; }
+.ns-app .ns-grade2 { color: #516681; background: #e8eef6; }
+.ns-app button.ns-btn {
+  color: var(--ns-brand); border: 1px solid var(--ns-border); border-radius: 9px; padding: 8px 14px;
+  background: var(--ns-card); font: inherit; font-weight: 600; font-size: 13px; cursor: pointer;
+  min-width: 0; min-height: 36px; height: auto; white-space: nowrap; box-shadow: none; text-shadow: none;
+  transition: background .16s, border-color .16s, filter .16s; margin: 0; text-transform: none;
+}
+.ns-app button.ns-btn:disabled { cursor: not-allowed; opacity: .48; }
+.ns-app button.ns-btn:not(:disabled):hover { border-color: currentColor; filter: brightness(.96); }
+.ns-app button.ns-btn:focus-visible, .ns-app .ns-input:focus-visible, .ns-app summary:focus-visible { outline: 3px solid #6fa2ff; outline-offset: 2px; }
+.ns-app button.ns-light { background: var(--ns-soft); border-color: transparent; }
+.ns-app button.ns-link { background: transparent; border-color: transparent; padding: 5px 7px; }
+.ns-app button.ns-danger { color: #d84861; }
+.ns-app button.ns-primary { background: #395edc; border-color: transparent; color: white; }
+.ns-app button.ns-mini { padding: 4px 8px; }
+.ns-app .ns-nav { display: flex; gap: 6px; margin: 20px 0 16px; overflow-x: auto; border-bottom: 1px solid var(--ns-border); }
+.ns-app button.ns-tab { flex: none; font-size: 14px; padding: 9px 14px 11px; background: none; border: 0; border-bottom: 3px solid transparent; border-radius: 0; color: var(--ns-dim); }
+.ns-app button.ns-tab[aria-pressed=true] { border-bottom-color: var(--ns-brand); color: var(--ns-brand); }
+.ns-app .ns-pane { display: grid; gap: 16px; grid-template-columns: minmax(0,1fr); }
+.ns-app .ns-hero {
+  gap: 20px; padding: clamp(20px, 3vw, 34px); border-radius: 17px; color: white; position: relative; overflow: hidden;
+  background: radial-gradient(ellipse at 89% 115%, #35aec5 0%, transparent 54%), linear-gradient(110deg, #223977, #405ddd 66%, #1f74c5);
+  box-shadow: 0 8px 20px #2548bb22;
+}
+.ns-app .ns-hero::before { content:''; position: absolute; pointer-events: none; inset:0; opacity:.18; background: repeating-radial-gradient(circle at 90% 160%, transparent 0 19px, #bcd9ff 20px, transparent 21px 35px); mask-image: linear-gradient(90deg,transparent 30%,black); }
+.ns-app .ns-hero > * { position: relative; }
+.ns-app .ns-caption { color: #d7e5ff; font-size: 12px; letter-spacing: 1.6px; font-weight: 600; }
+.ns-app .ns-current { font-size: clamp(21px, 2.2vw, 30px); font-weight: 750; padding: 4px 0 8px; line-height: 1.35; }
+.ns-app .ns-routes { display: flex; flex-wrap: wrap; gap: 5px 18px; }
+.ns-app .ns-route { font-size: 12px; gap: 6px; color: #f1f6ff; }
+.ns-app .ns-route span { font: 11px/1.6 monospace; background: #112e7952; padding: 1px 6px; border-radius: 4px; }
+.ns-app button.ns-glass { color: white; border-color: #ffffff87; background: #12256936; }
+.ns-app button.ns-bright { color: #2647b3; background: white; border-color: transparent; }
+.ns-app .ns-card { background: var(--ns-card); box-shadow: 0 3px 12px #233d7107; border: 1px solid var(--ns-border); border-radius: 15px; padding: 18px; min-width: 0; }
+.ns-app .ns-cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(245px,100%),1fr)); gap: 14px; }
+.ns-app .ns-meter { display: flex; flex-direction: column; gap: 10px; }
+.ns-app .ns-meter > :last-child { margin-top: auto; }
+.ns-app .ns-meter > .ns-between { gap: 5px; }
+.ns-app .ns-pct { font-size: 25px; font-weight: 700; letter-spacing: -.7px; }
+.ns-app .ns-track, .ns-app .ns-fill { height: 7px; border-radius: 20px; background: var(--ns-border); }
+.ns-app .ns-fill { background: linear-gradient(90deg, #3661e5, #21bdc4); }
+.ns-app .ns-muted .ns-fill { background: #f0a04a; }
+.ns-app .ns-lines > :first-child { margin-bottom: 12px; }
+.ns-app .ns-line, .ns-app .ns-editrow { padding: 14px 0; border-top: 1px solid var(--ns-border); }
+.ns-app .ns-line:last-child, .ns-app .ns-editrow:last-child { padding-bottom: 0; }
+.ns-app .ns-editrow { display: grid; grid-template-columns: minmax(150px,1.2fr) minmax(145px,1fr) 95px auto; gap: 10px; align-items: center; }
+.ns-app .ns-editrow > .ns-row { gap: 5px; }
+.ns-app select.ns-input, .ns-app input.ns-input { min-width: 0; width: 100%; max-width: 100%; background-color: var(--ns-card); color: var(--ns-ink); font: inherit; font-size: 13px; border: 1px solid var(--ns-border); border-radius: 8px; padding: 6px 10px; height: 39px; margin: 0; }
+.ns-app .ns-form { display: grid; gap: 16px; }
+.ns-app .ns-form label { display: grid; gap: 6px; margin: 0; min-width: 0; color: inherit; width: 100%; float: none; text-align: left; }
+.ns-app .ns-job, .ns-app .ns-error, .ns-app .ns-warning, .ns-app .ns-feedback { border-radius: 10px; padding: 9px 14px; margin: 0 0 14px; font-size: 13px; }
+.ns-app .ns-feedback:not(.ns-error) { background: var(--ns-soft); color: var(--ns-brand); }
+.ns-app .ns-job { background: var(--ns-card); border: 1px solid var(--ns-border); color: var(--ns-dim); }
+.ns-app .ns-job summary { cursor: pointer; color: inherit; font-size: 13px; }
+.ns-app .ns-job .ns-log { margin-top: 9px; max-height: 220px; }
+.ns-app .ns-log { background: #122038; color: #d8e8ff; font: 13px/1.8 ui-monospace, monospace; border: none; border-radius: 11px; padding: 16px; max-height: 60vh; margin: 0; min-width: 0; white-space: pre-wrap; word-break: break-word; overflow: auto; }
+@media (max-width: 980px) {
+  .ns-app .ns-editrow { grid-template-columns: minmax(0,1fr) minmax(0,1fr); }
+}
+@media (max-width: 620px) {
+  .ns-app .ns-card { padding: 13px; }
+  .ns-app .ns-nav { gap: 0; }
+  .ns-app button.ns-tab { font-size: 13px; padding: 8px; flex: 1 0 auto; }
+  .ns-app .ns-line > .ns-row { width: 100%; justify-content: flex-end; }
+  .ns-app .ns-editrow { grid-template-columns: minmax(0,1fr); }
+  .ns-app .ns-hero > .ns-grow { flex-basis: 100%; }
+  .ns-app .ns-controls { width: 100%; gap: 6px; }
+  .ns-app .ns-controls button { flex: 1; padding: 8px; }
+}
+@media (prefers-color-scheme: dark) {
+  .ns-app { --ns-bg: #141b2b; --ns-card: #1b263b; --ns-ink: #edf3ff; --ns-dim: #b0bfd7; --ns-border: #364861; --ns-soft: #273956; --ns-brand: #a6c4ff; color-scheme: dark; }
+  .ns-app button.ns-danger { color: #ffa0af; }
+}

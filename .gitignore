@@ -1,0 +1,13 @@
+__pycache__/
+*.py[cod]
+*.ipk
+pw2-*
+*.password
+*.key
+*.pem
+*.log
+.env*
+config.json
+blocked.json
+reset-holds.json
+nodeswitch-*.json
