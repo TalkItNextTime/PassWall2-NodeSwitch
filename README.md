@@ -75,4 +75,4 @@ python3 build_ipk.py
 - [OpenWrt PassWall2](https://github.com/Openwrt-Passwall/openwrt-passwall2) 提供代理节点、分流和线路测试能力。
 - 界面设计参考 [@huladabang / luci-theme-maofan](https://github.com/huladabang/luci-theme-maofan)，无需安装指定主题。
 
-本项目采用 [Apache License 2.0](LICENSE)。
+本仓库中由 TalkItNextTime（Cosmic）原创并有权授权的代码采用 [MIT + NO CLAUDE License（MITNC-1.0）](LICENSE)。第三方代码、依赖和素材沿用各自的许可与版权声明。此前已发布版本的授权不变。
