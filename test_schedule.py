@@ -31,7 +31,7 @@ assert sum('nodeswitch.py --scheduled' in x for x in lines)==1 and b.cron_info()
 b.sync_cron(False,31)
 assert lines==old and b.cron_info()[:2]==(False,240)
 b.sync_cron(True,4)
-lines.append('* * * * * /usr/bin/python3 /root/nodeswitch.py --scheduled 2>&1 | /usr/bin/logger -t NodeSwitch')
+lines.append('0 */1 * * * /usr/bin/python3 /root/nodeswitch.py --apply 2>&1 | /usr/bin/logger -t NodeSwitch')
 b.sync_cron(True,6)
 assert sum('nodeswitch.py --scheduled' in x for x in lines)==1 and b.cron_info()[:2]==(True,31)
 for minutes in [0,1441,1.5,True]:

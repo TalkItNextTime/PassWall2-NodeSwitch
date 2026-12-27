@@ -26,12 +26,12 @@ LOCK = RUN / 'nodeswitch.lock'
 WORK = {'refresh','probe','switch','check','apply','testding','testcfm','savecfm'}
 FIELDS = 'name region reset_day traffic_limit traffic_calc_type net_rx_monthly net_tx_monthly report_timestamp last_updated timestamp'.split()
 now = lambda: int(time.time())
-CRON_MARK = 'nodeswitch.py --scheduled'
+CRON_MARK = ('nodeswitch.py --scheduled', 'nodeswitch.py --apply')
 
 
 def cron_info():
     text = subprocess.run(['crontab','-l'],capture_output=True,text=True).stdout
-    own = [x.strip() for x in text.splitlines() if CRON_MARK in x and not x.lstrip().startswith('#')]
+    own = [x.strip() for x in text.splitlines() if any(mark in x for mark in CRON_MARK) and not x.lstrip().startswith('#')]
     enabled = bool(own)
     minutes = 240
     if own:
@@ -51,7 +51,7 @@ def cron_info():
 def sync_cron(enabled, minutes):
     ns.check(type(enabled) is bool and type(minutes) is int and 1 <= minutes <= 1440, '定时间隔必须是 1 到 1440 分钟')
     old = subprocess.run(['crontab','-l'],capture_output=True,text=True).stdout.splitlines()
-    keep = [x for x in old if CRON_MARK not in x]
+    keep = [x for x in old if not any(mark in x for mark in CRON_MARK)]
     if enabled:
         keep.append(f'* * * * * /usr/bin/python3 /usr/share/nodeswitch/nodeswitch.py --scheduled 2>&1 | /usr/bin/logger -t NodeSwitch')
     subprocess.run(['crontab','-'],input='\n'.join(keep)+'\n',text=True,check=True)
