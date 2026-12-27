@@ -8,7 +8,7 @@ import tarfile
 
 
 NAME = 'luci-app-nodeswitch'
-VERSION = '1.3.0-r1'
+VERSION = '1.3.0-r2'
 OUTPUT = f'{NAME}_{VERSION}_all.ipk'
 FILES = {
     'view.js': ('www/luci-static/resources/view/nodeswitch.js', 0o644),

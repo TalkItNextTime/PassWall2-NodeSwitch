@@ -4,7 +4,7 @@
 
 **配套监控项目** · [@huilang-me](https://github.com/huilang-me) 的 [CF-Server-Monitor（CFM）](https://github.com/huilang-me/CF-Server-Monitor) 提供服务器列表、月流量与上报时间。请先部署 CFM，并在每台 VPS 安装探针。NodeSwitch 运行在路由器上，使用自己的 CFM 站点，无需提供 VPS 面板管理员密码。
 
-[下载 LuCI 插件 1.2.0-r1](https://raw.githubusercontent.com/TalkItNextTime/PassWall2-NodeSwitch/main/luci-app-nodeswitch_1.3.0-r1_all.ipk) · [安装与升级](README-install.md) · [配套监控文档](https://github.com/huilang-me/CF-Server-Monitor#readme)
+[下载 LuCI 插件 1.2.0-r1](https://raw.githubusercontent.com/TalkItNextTime/PassWall2-NodeSwitch/main/luci-app-nodeswitch_1.3.0-r2_all.ipk) · [安装与升级](README-install.md) · [配套监控文档](https://github.com/huilang-me/CF-Server-Monitor#readme)
 
 ## 为什么要把线路绑定到服务器
 

@@ -10,7 +10,7 @@
 
 ```sh
 python3 -c 'import ssl, http.client, fcntl, subprocess, tempfile, getpass, json'
-opkg install /tmp/luci-app-nodeswitch_1.3.0-r1_all.ipk
+opkg install /tmp/luci-app-nodeswitch_1.3.0-r2_all.ipk
 ubus -v list nodeswitch
 ```
 
