@@ -10,7 +10,7 @@
 
 ```sh
 python3 -c 'import ssl, http.client, fcntl, subprocess, tempfile, getpass, json'
-opkg install /tmp/luci-app-nodeswitch_1.1.0-r1_all.ipk
+opkg install /tmp/luci-app-nodeswitch_1.2.0-r1_all.ipk
 ubus -v list nodeswitch
 ```
 
@@ -21,7 +21,7 @@ ubus -v list nodeswitch
 1. 首次进入 **服务 → NodeSwitch → 监控设置**。填入 CFM 的 HTTPS 根地址和 App 访问口令。公开站点可勾选公开访问。需要自定义 User-Agent 时填写与监控后台一致的值。
 2. 点击「测试连接」，在最近任务中确认服务器数量。选择 PassWall2 出口后点「验证并保存」。多选的出口必须指向相同节点。保存后保持暂停。
 3. 在「线路编排」中添加节点并绑定服务器，保存后回到「运行概览」预演。确认无误再恢复自动切换。
-4. 新设备没有定时任务时，可在 LuCI「系统 → 计划任务」单独添加下列行。原有任务请勿重复添加。
+4. 在「监控设置」填写 1–24 小时检查间隔，打开「启用定时自动检查」并保存。关闭开关会删除 NodeSwitch 自己的计划任务，不会停止 PassWall2。首次启用会自动创建任务，无需手工添加。旧版曾手工配置 cron 的用户，首次启用时会自动替换重复的 NodeSwitch 任务；停止时只删除 NodeSwitch 任务，不会影响其他任务。
 
 ```cron
 0 */4 * * * /usr/bin/python3 /usr/share/nodeswitch/nodeswitch.py --apply 2>&1 | /usr/bin/logger -t NodeSwitch

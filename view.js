@@ -8,6 +8,7 @@ var levels = ['首要', '次要', '备用'];
 var jobs = { refresh: '更新流量', check: '切换预演', apply: '自动选择', probe: '线路测速', switch: '切换出口', testding: '通知测试' };
 jobs.testcfm = '测试监控连接';
 jobs.savecfm = '验证并保存监控设置';
+jobs.schedule = '保存定时设置';
 
 function el(tag, cls, text) {
 	var x = document.createElement(tag);
@@ -151,6 +152,7 @@ return view.extend({
 			actionRPC(op, JSON.stringify(data || {})).then(function(res) {
 				if (!res || !res.ok) throw new Error(res && res.error || '操作失败，请检查服务日志');
 				if (op === 'save') { dirty = false; editorKey = ''; }
+				if (op === 'schedule') scheduleDirty = false;
 				if (op === 'ding') hook.value = secret.value = '';
 				message(jobs[op] ? '' : '设置已更新');
 				return sync();
@@ -255,8 +257,11 @@ return view.extend({
 		}
 		var site = el('input','ns-input'), ua = el('input','ns-input'), appPassword = password('输入 CFM App 访问口令');
 		var publicSite = el('input'), cfmInfo = row(), cfmButtons = row(), outlets = box('ns-form'), choices = [], initialized = false, saving = false;
+		var scheduleEnabled = el('input'), scheduleHours = el('input','ns-input'), scheduleInfo = row(), scheduleButtons = row(), scheduleDirty = false, scheduleInitialized = false;
 		site.type = 'url'; site.placeholder = 'https://monitor.example.com'; site.autocomplete = 'off';
 		ua.placeholder = 'NodeSwitch/2'; ua.autocomplete = 'off'; publicSite.type = 'checkbox';
+		scheduleEnabled.type = 'checkbox'; scheduleHours.type = 'number'; scheduleHours.min = '1'; scheduleHours.max = '24'; scheduleHours.step = '1'; scheduleHours.inputMode = 'numeric';
+		[scheduleEnabled,scheduleHours].forEach(function(x) { x.addEventListener('change',function() { scheduleDirty=true; }); });
 		publicSite.addEventListener('change', function() { appPassword.disabled = publicSite.checked; if (publicSite.checked) appPassword.value = ''; });
 		function monitorData() {
 			return {url:site.value.trim(),ua:ua.value.trim(),password:appPassword.value,public:!!publicSite.checked,
@@ -268,7 +273,10 @@ return view.extend({
 			hint('在 CFM 后台的安全设置中创建 App 访问口令。请通过可信 HTTPS 管理页面填写。更换站点时需要重新输入。'),
 			row(publicSite,el('span','','使用公开访问，保存后不再携带口令')),
 			append(el('label'),el('span','','User-Agent（可选）'),ua),
-			hint('启用 Cloudflare 自定义 UA 规则时请填写匹配的值。更换站点后将暂停自动切换，需重新核对线路归属。'),outlets,cfmButtons));
+			hint('启用 Cloudflare 自定义 UA 规则时请填写匹配的值。更换站点后将暂停自动切换，需重新核对线路归属。'),outlets,cfmButtons,
+			box('ns-divider'),scheduleInfo,
+			append(el('label'),el('span','','检查间隔（小时，1–24）'),scheduleHours),
+			row(scheduleEnabled,el('span','','启用定时自动检查')),hint('停止只移除 NodeSwitch 自己的计划任务，不会停止 PassWall2，也不会删除线路配置。'),scheduleButtons));
 		function monitorPanel() {
 			var m = state.monitor || {};
 			if (!initialized && !state.error) {
@@ -292,6 +300,15 @@ return view.extend({
 			append(cfmInfo,title('监控设置'),tag(m.hasPassword?'已设置口令':m.url?'公开访问':'待接入',m.url?'ns-green':'ns-amber'));
 			append(cfmButtons,command('测试连接','testcfm',monitorData,'ns-light'),command('验证并保存','savecfm',function(){ saving=true; return monitorData(); },'ns-primary'));
 			if (!state.first) append(cfmButtons,btn('前往线路编排',function(){activate(1);},'ns-link'));
+			if (!scheduleInitialized || !scheduleDirty) {
+				scheduleEnabled.checked = !!state.cronEnabled;
+				scheduleHours.value = state.cronHours || 4;
+				scheduleInitialized = true;
+			}
+			scheduleInfo.textContent = '';
+			append(scheduleInfo,title('定时运行'),tag(state.cronEnabled ? '运行中' : '已停止',state.cronEnabled ? 'ns-green' : 'ns-amber'),hint(state.cron || '已停止'));
+			scheduleButtons.textContent = '';
+			append(scheduleButtons,command('保存定时设置','schedule',function(){return {enabled:!!scheduleEnabled.checked,hours:Number(scheduleHours.value)};},'ns-primary'));
 		}
 		append(panels[2], box('ns-card ns-form', dingState, hint('所有候选线路不可用、检查异常或服务恢复时通知钉钉。使用关键词校验时请允许 NodeSwitch。'),
 			append(el('label'), el('span', '', 'Webhook 地址'), hook), append(el('label'), el('span', '', '加签密钥'), secret),

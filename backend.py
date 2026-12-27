@@ -26,6 +26,28 @@ LOCK = RUN / 'nodeswitch.lock'
 WORK = {'refresh','probe','switch','check','apply','testding','testcfm','savecfm'}
 FIELDS = 'name region reset_day traffic_limit traffic_calc_type net_rx_monthly net_tx_monthly report_timestamp last_updated timestamp'.split()
 now = lambda: int(time.time())
+CRON_MARK = 'nodeswitch.py --apply'
+
+
+def cron_info():
+    text = subprocess.run(['crontab','-l'],capture_output=True,text=True).stdout
+    own = [x.strip() for x in text.splitlines() if CRON_MARK in x and not x.lstrip().startswith('#')]
+    enabled = bool(own)
+    hours = 4
+    if own:
+        m = re.match(r'^\s*0\s+\*/([1-9]|1[0-9]|2[0-4])\s+', own[-1])
+        if m:
+            hours = int(m.group(1))
+    return enabled, hours, own[-1] if own else ''
+
+
+def sync_cron(enabled, hours):
+    ns.check(type(enabled) is bool and type(hours) is int and 1 <= hours <= 24, '定时间隔必须是 1 到 24 小时')
+    old = subprocess.run(['crontab','-l'],capture_output=True,text=True).stdout.splitlines()
+    keep = [x for x in old if CRON_MARK not in x]
+    if enabled:
+        keep.append(f'0 */{hours} * * * /usr/bin/python3 /usr/share/nodeswitch/nodeswitch.py --apply 2>&1 | /usr/bin/logger -t NodeSwitch')
+    subprocess.run(['crontab','-'],input='\n'.join(keep)+'\n',text=True,check=True)
 
 
 def settings(optional=False):
@@ -150,13 +172,8 @@ def status():
     holds,blocked = ns.load(ns.HOLDS,{}),ns.load(ns.BLOCK,[])
     ids = list(dict.fromkeys([c['map'][node] for group in c['tiers'] for node in group]+list(rows)))
     servers = [compute(sid,rows.get(sid,{}),c,holds,blocked,ts) for sid in ids]
-    cron = '未配置'
-    jobs = subprocess.run(['crontab','-l'],capture_output=True,text=True).stdout
-    for line in jobs.splitlines():
-        if line.strip().startswith('#') or 'nodeswitch.py --apply' not in line:
-            continue
-        m = re.match(r'^\s*0\s+\*/(\d+)\s+\*\s+\*\s+\*\s+',line)
-        cron = '每 '+m[1]+' 小时' if m else '自定义计划'
+    cron_enabled, cron_hours, cron_line = cron_info()
+    cron = '每 '+str(cron_hours)+' 小时' if cron_enabled else '已停止'
     job = ns.load(JOB,{'running':False,'action':'','output':'','ts':0,'ok':True})
     if job.get('running'):
         with open(LOCK,'a') as lock:
@@ -169,7 +186,7 @@ def status():
     result = subprocess.run(['logread','-e','NodeSwitch'],capture_output=True,encoding='utf-8',errors='replace',timeout=3)
     logs = [line[-260:] for line in result.stdout.splitlines() if re.search(r'NodeSwitch(?:\[\d+\])?:',line)][-25:]
     monitor_info=dict(url=c['url'],ua=c['ua'],hasPassword=bool(c.get('password') or c.get('password_file')))
-    return dict(first=first,monitor=monitor_info,current=current,routes={k:routes.get(k,'') for k in keys},names=names,nodes=real,tiers=c['tiers'],map=c['map'],servers=servers,paused=bool(c.get('paused')),cron=cron,ding=bool(c.get('hook')),updated=ts,warning=' '.join(warnings),job=job,logs=logs)
+    return dict(first=first,monitor=monitor_info,current=current,routes={k:routes.get(k,'') for k in keys},names=names,nodes=real,tiers=c['tiers'],map=c['map'],servers=servers,paused=bool(c.get('paused')),cron=cron,cronEnabled=cron_enabled,cronHours=cron_hours,ding=bool(c.get('hook')),updated=ts,warning=' '.join(warnings),job=job,logs=logs)
 
 
 def configure(op,d,c):
@@ -177,6 +194,16 @@ def configure(op,d,c):
         ns.check(type(d.get('paused')) is bool,'暂停参数错误')
         ns.check(d['paused'] or c.get('map'),'请先保存线路编排')
         c['paused']=d['paused']
+    elif op=='schedule':
+        enabled = d.get('enabled') is True
+        try:
+            hours = int(d.get('hours'))
+        except (TypeError, ValueError):
+            raise RuntimeError('定时间隔必须是整数小时')
+        ns.check(not enabled or (not c.get('paused') and bool(c.get('map'))),'请先保存线路并恢复自动调度，再启用定时检查')
+        sync_cron(enabled, hours)
+        c['cron_enabled'] = enabled
+        c['cron_hours'] = hours
     elif op=='ding':
         if d.get('remove') is True:
             c['hook']=c['secret']=''
