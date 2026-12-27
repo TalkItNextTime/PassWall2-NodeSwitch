@@ -26,27 +26,34 @@ LOCK = RUN / 'nodeswitch.lock'
 WORK = {'refresh','probe','switch','check','apply','testding','testcfm','savecfm'}
 FIELDS = 'name region reset_day traffic_limit traffic_calc_type net_rx_monthly net_tx_monthly report_timestamp last_updated timestamp'.split()
 now = lambda: int(time.time())
-CRON_MARK = 'nodeswitch.py --apply'
+CRON_MARK = 'nodeswitch.py --scheduled'
 
 
 def cron_info():
     text = subprocess.run(['crontab','-l'],capture_output=True,text=True).stdout
     own = [x.strip() for x in text.splitlines() if CRON_MARK in x and not x.lstrip().startswith('#')]
     enabled = bool(own)
-    hours = 4
+    minutes = 240
     if own:
-        m = re.match(r'^\s*0\s+\*/([1-9]|1[0-9]|2[0-4])\s+', own[-1])
+        m = re.match(r'^\s*\*\s+\*\s+\*\s+\*\s+\*\s+', own[-1])
         if m:
-            hours = int(m.group(1))
-    return enabled, hours, own[-1] if own else ''
+            c=ns.load(ns.CONFIG,{})
+            minutes=c.get('cron_minutes',c.get('cron_hours',4)*60)
+            if type(minutes) is not int or not 1 <= minutes <= 1440:
+                minutes=240
+        else:
+            legacy=re.match(r'^\s*0\s+\*/([1-9]|1[0-9]|2[0-4])\s+',own[-1])
+            if legacy:
+                minutes=int(legacy.group(1))*60
+    return enabled, minutes, own[-1] if own else ''
 
 
-def sync_cron(enabled, hours):
-    ns.check(type(enabled) is bool and type(hours) is int and 1 <= hours <= 24, '定时间隔必须是 1 到 24 小时')
+def sync_cron(enabled, minutes):
+    ns.check(type(enabled) is bool and type(minutes) is int and 1 <= minutes <= 1440, '定时间隔必须是 1 到 1440 分钟')
     old = subprocess.run(['crontab','-l'],capture_output=True,text=True).stdout.splitlines()
     keep = [x for x in old if CRON_MARK not in x]
     if enabled:
-        keep.append(f'0 */{hours} * * * /usr/bin/python3 /usr/share/nodeswitch/nodeswitch.py --apply 2>&1 | /usr/bin/logger -t NodeSwitch')
+        keep.append(f'* * * * * /usr/bin/python3 /usr/share/nodeswitch/nodeswitch.py --scheduled 2>&1 | /usr/bin/logger -t NodeSwitch')
     subprocess.run(['crontab','-'],input='\n'.join(keep)+'\n',text=True,check=True)
 
 
@@ -161,7 +168,12 @@ def status():
         warnings.append('请在 PassWall2 中先选择实体节点或设置分流出口。')
     elif not first and (current not in c['managed'] or any(routes.get(k)!=current for k in keys) or (c['key']!=ns.GLOBAL and top!=c['top'])):
         warnings.append('PassWall2 出口已更改，请核对联动规则。')
-    if not top or ns.uci('get','passwall2.@global[0].enabled')!='1':
+    enabled = any(section.get('protocol') for section in [])
+    try:
+        enabled = ns.uci('get','passwall2.@global[0].enabled')=='1'
+    except subprocess.CalledProcessError:
+        enabled = False
+    if not top or not enabled:
         warnings.append('PassWall2 未启用')
     cache = ns.load(CACHE,{})
     if first or cache.get('site')!=c['url']:
@@ -172,8 +184,8 @@ def status():
     holds,blocked = ns.load(ns.HOLDS,{}),ns.load(ns.BLOCK,[])
     ids = list(dict.fromkeys([c['map'][node] for group in c['tiers'] for node in group]+list(rows)))
     servers = [compute(sid,rows.get(sid,{}),c,holds,blocked,ts) for sid in ids]
-    cron_enabled, cron_hours, cron_line = cron_info()
-    cron = '每 '+str(cron_hours)+' 小时' if cron_enabled else '已停止'
+    cron_enabled, cron_minutes, cron_line = cron_info()
+    cron = ('每 '+str(cron_minutes)+' 分钟' if cron_minutes < 60 or cron_minutes%60 else '每 '+str(cron_minutes//60)+' 小时') if cron_enabled else '已停止'
     job = ns.load(JOB,{'running':False,'action':'','output':'','ts':0,'ok':True})
     if job.get('running'):
         with open(LOCK,'a') as lock:
@@ -186,7 +198,7 @@ def status():
     result = subprocess.run(['logread','-e','NodeSwitch'],capture_output=True,encoding='utf-8',errors='replace',timeout=3)
     logs = [line[-260:] for line in result.stdout.splitlines() if re.search(r'NodeSwitch(?:\[\d+\])?:',line)][-25:]
     monitor_info=dict(url=c['url'],ua=c['ua'],hasPassword=bool(c.get('password') or c.get('password_file')))
-    return dict(first=first,monitor=monitor_info,current=current,routes={k:routes.get(k,'') for k in keys},names=names,nodes=real,tiers=c['tiers'],map=c['map'],servers=servers,paused=bool(c.get('paused')),cron=cron,cronEnabled=cron_enabled,cronHours=cron_hours,ding=bool(c.get('hook')),updated=ts,warning=' '.join(warnings),job=job,logs=logs)
+    return dict(first=first,monitor=monitor_info,current=current,routes={k:routes.get(k,'') for k in keys},names=names,nodes=real,tiers=c['tiers'],map=c['map'],servers=servers,paused=bool(c.get('paused')),cron=cron,cronEnabled=cron_enabled,cronMinutes=cron_minutes,ding=bool(c.get('hook')),updated=ts,warning=' '.join(warnings),job=job,logs=logs)
 
 
 def configure(op,d,c):
@@ -197,13 +209,13 @@ def configure(op,d,c):
     elif op=='schedule':
         enabled = d.get('enabled') is True
         try:
-            hours = int(d.get('hours'))
+            minutes = int(d.get('minutes'))
         except (TypeError, ValueError):
-            raise RuntimeError('定时间隔必须是整数小时')
+            raise RuntimeError('定时间隔必须是整数分钟')
         ns.check(not enabled or (not c.get('paused') and bool(c.get('map'))),'请先保存线路并恢复自动调度，再启用定时检查')
-        sync_cron(enabled, hours)
+        sync_cron(enabled, minutes)
         c['cron_enabled'] = enabled
-        c['cron_hours'] = hours
+        c['cron_minutes'] = minutes
     elif op=='ding':
         if d.get('remove') is True:
             c['hook']=c['secret']=''

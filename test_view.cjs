@@ -31,6 +31,6 @@ assert(first.all().find(x=>x.textContent==='监控设置'&&x.className.includes(
 assert.equal(first.all().filter(x=>x.type==='checkbox').length,4);
 assert(first.all().some(x=>x.type==='url' && x.value===''));
 assert(first.all().some(x=>x.type==='checkbox'));
-assert(first.all().some(x=>x.type==='number' && x.min==='1' && x.max==='24'));
+assert(first.all().some(x=>x.type==='number' && x.min==='1' && x.max==='1440'));
 assert(first.textContent.includes('启用定时自动检查'));
 console.log('PASS: first install, five tabs, schedule control, hold, current, reorder, timing');

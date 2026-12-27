@@ -4,7 +4,7 @@
 
 **配套监控项目** · [@huilang-me](https://github.com/huilang-me) 的 [CF-Server-Monitor（CFM）](https://github.com/huilang-me/CF-Server-Monitor) 提供服务器列表、月流量与上报时间。请先部署 CFM，并在每台 VPS 安装探针。NodeSwitch 运行在路由器上，使用自己的 CFM 站点，无需提供 VPS 面板管理员密码。
 
-[下载 LuCI 插件 1.2.0-r1](https://raw.githubusercontent.com/TalkItNextTime/PassWall2-NodeSwitch/main/luci-app-nodeswitch_1.2.0-r1_all.ipk) · [安装与升级](README-install.md) · [配套监控文档](https://github.com/huilang-me/CF-Server-Monitor#readme)
+[下载 LuCI 插件 1.2.0-r1](https://raw.githubusercontent.com/TalkItNextTime/PassWall2-NodeSwitch/main/luci-app-nodeswitch_1.3.0-r1_all.ipk) · [安装与升级](README-install.md) · [配套监控文档](https://github.com/huilang-me/CF-Server-Monitor#readme)
 
 ## 为什么要把线路绑定到服务器
 
@@ -28,13 +28,13 @@
 2. 下载上面的 IPK，在 LuCI **系统 → 软件包 → 上传软件包** 安装。刷新或重新登录后进入 **服务 → NodeSwitch**。
 3. 打开 **监控设置**，填写 CFM 的 HTTPS 根地址和 App 口令。公开站点可勾选公开访问。点击 **测试连接**，核对服务器数量，选择要接管的出口并 **验证并保存**。首次保存后保持暂停。
 4. 在 **线路编排** 中将 PassWall2 节点绑定到对应的 CFM 服务器，选择优先级并保存。不同协议使用同一台 VPS 时，请绑定同一台服务器。
-5. 在 **运行概览** 中先 **预演切换**。确认结果后恢复自动切换，并在 **监控设置** 中填写 1–24 小时的检查间隔，打开「启用定时自动检查」并保存。关闭开关会移除 NodeSwitch 自己的计划任务，不会停止 PassWall2。需要立即切换时点 **立即自动选择**。
+5. 在 **运行概览** 中先 **预演切换**。确认结果后恢复自动切换，并在 **监控设置** 中填写 1–1440 分钟的检查间隔，打开「启用定时自动检查」并保存。cron 每分钟只做本地时间门控，到期后才请求 CFM 和测速。关闭开关会移除 NodeSwitch 自己的计划任务，不会停止 PassWall2。需要立即切换时点 **立即自动选择**。
 
 使用 Xray 分流时，可同时勾选指向同一节点的 `PROXY_DOMAIN` 和 `PROXY_IP`。插件保留全局分流入口，改写选中的出口。如果它们原来指向均衡组，接管后将直接指向选中的实体节点。切换会提交 PassWall2 配置并重启服务，可能短暂断流。请避免其他程序同时管理这些出口。
 
 ## 定时检查
 
-安装包不会自动启动计划任务。进入 **监控设置**，选择 1–24 小时的检查间隔并打开「启用定时自动检查」后保存，即可自动创建或更新任务。关闭开关会删除 NodeSwitch 自己的定时任务，不会停止 PassWall2。旧版任务会在首次启用时自动去重；其他计划任务会保留。
+安装包不会自动启动计划任务。进入 **监控设置**，选择 1–1440 分钟的检查间隔并打开「启用定时自动检查」后保存，即可自动创建或更新每分钟运行一次的本地门控任务。CFM 访问和线路测速只在设定间隔到期时执行。关闭开关会删除 NodeSwitch 自己的定时任务，不会停止 PassWall2。旧版任务会在首次启用时自动去重；其他计划任务会保留。
 
 检查间隔决定故障发现速度。设置为 4 小时后，故障可能在接近 4 小时后才被发现。只有目标出口发生变化才会重启 PassWall2。
 

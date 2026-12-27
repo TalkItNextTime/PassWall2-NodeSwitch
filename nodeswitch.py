@@ -20,6 +20,7 @@ ROOT = Path('/etc/nodeswitch')
 CONFIG = ROOT / 'config.json'
 BLOCK = ROOT / 'blocked.json'
 HOLDS = ROOT / 'reset-holds.json'
+SCHEDULE = Path('/var/lock/nodeswitch-schedule.json')
 ALERT = Path('/var/lock/nodeswitch-alert.json')
 TEST = Path('/usr/share/passwall2/test.sh')
 GLOBAL = 'passwall2.@global[0].node'
@@ -429,14 +430,32 @@ def execute(c, apply):
     return 1 if issue else 0
 
 
+def scheduled():
+    c=load(CONFIG,{})
+    if not c or c.get('paused') or not c.get('cron_enabled'):
+        return 0
+    minutes=c.get('cron_minutes',c.get('cron_hours',4)*60)
+    check(type(minutes) is int and 1 <= minutes <= 1440,'定时间隔无效')
+    now=int(time.time())
+    state=load(SCHEDULE,{})
+    previous=state.get('last',0)
+    if type(previous) not in (int,float) or now-previous < minutes*60:
+        return 0
+    store(SCHEDULE,{'last':now})
+    return execute(c,True)
+
+
 def main():
     args = sys.argv[1:]
     if args == ['--inspect']:
         diagnostic()
         return 0
     c = load(CONFIG, {})
+    if args == ['--scheduled']:
+        check(c,'尚未配置')
+        return scheduled()
     if args:
-        check(args in (['--check'], ['--apply']), '参数 --inspect / --check / --apply，或无参数进入菜单')
+        check(args in (['--check'], ['--apply']), '参数 --inspect / --check / --apply / --scheduled，或无参数进入菜单')
         check(c, '先无参数运行完成配置')
         return execute(c, args == ['--apply'])
     check(sys.stdin.isatty(), '交互配置需要 SSH 终端')
